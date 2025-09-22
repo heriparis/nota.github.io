@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kwitansi Kost Putri Annisa</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif; /* Font-stack lebih konsisten */
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .form-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-section-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        button {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            display: block;
+            margin: 20px auto;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover { background-color: #128C7E; }
+        
+        .kuitansi-preview {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px dashed #ccc;
+            background: #f9f9f9;
+        }
+        
+        /* === CSS PERBAIKAN UNTUK TAMPILAN KONSISTEN === */
+        .kuitansi {
+            width: 800px; /* Lebar tetap untuk konsistensi rendering */
+            max-width: 100%; /* Tetap responsif di preview */
+            margin: 20px auto;
+            padding: 40px;
+            border: 1px solid #ccc;
+            background: white;
+            font-size: 15px; /* Ukuran font dasar */
+        }
+        
+        .kuitansi-header { text-align: center; margin-bottom: 25px; }
+        .kuitansi-header h2 { font-size: 26px; font-weight: bold; margin: 0; padding: 0; }
+        .kuitansi-header p { margin: 2px 0; font-size: 15px; }
+        
+        .kuitansi-top-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #000;
+            padding: 10px 0;
+        }
+        .kuitansi-top-info p { margin: 0; }
+
+        .kuitansi-details { margin-bottom: 25px; line-height: 1.7; }
+        .kuitansi-detail-item {
+            display: grid;
+            /* Grid untuk merapikan titik dua */
+            grid-template-columns: 140px 15px 1fr; 
+        }
+        .kuitansi-detail-item span:first-child {
+             /* Mencegah teks label pindah baris */
+            white-space: nowrap;
+        }
+        
+        .kuitansi-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .kuitansi-table th, .kuitansi-table td {
+            border: 1px solid #000;
+            padding: 10px;
+            text-align: left;
+        }
+        .kuitansi-table th { background-color: #f2f2f2; }
+        .kuitansi-table .text-right { text-align: right; }
+        .kuitansi-table .total-row { font-weight: bold; }
+
+        .wifi-info { border: 1px solid #000; padding: 15px; margin-bottom: 30px; }
+        .wifi-info h3 { margin-top: 0; font-size: 16px; }
+        
+        .kuitansi-footer { text-align: right; }
+        .ttd { margin-top: 80px; }
+        
+        .actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .actions button { margin: 5px; }
+        
+        .alert {
+            padding: 15px;
+            background-color: #f8d7da;
+            color: #721c24;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+        }
+
+        #imageOutputContainer {
+            margin-top: 20px;
+            text-align: center;
+            border: 2px dashed #3498db;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        #imageOutputContainer img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kwitansi Kost Putri Annisa</h1>
+        <div class="alert" id="alertBox"></div>
+        
+        <div class="form-container">
+            <div>
+                <p class="form-section-title">Informasi Penghuni & Pembayaran</p>
+                <div class="form-group">
+                    <label for="namaPenerima">Nama Lengkap</label>
+                    <input type="text" id="namaPenerima" placeholder="Masukkan nama penghuni">
+                </div>
+                <div class="form-group">
+                    <label for="nomerKamar">Nomer Kamar</label>
+                    <input type="text" id="nomerKamar" placeholder="Contoh: 1D">
+                </div>
+                 <div class="form-group">
+                    <label for="tanggal">Tanggal Pembayaran</label>
+                    <input type="date" id="tanggal">
+                </div>
+                <div class="form-group">
+                    <label for="keterangan">Keterangan</label>
+                    <textarea id="keterangan" rows="4" placeholder="Contoh: Pembayaran Perpanjangan Kost ... untuk masa sewa 1 bulan. Terhitung mulai tanggal ... sampai dengan ..."></textarea>
+                </div>
+            </div>
+            
+            <div>
+                <p class="form-section-title">Rincian Biaya</p>
+                <div class="form-group">
+                    <label for="hargaSewa">Harga Sewa (Rp)</label>
+                    <input type="number" id="hargaSewa" placeholder="Masukkan harga sewa">
+                </div>
+                <div class="form-group">
+                    <label for="diskon">Diskon (Rp)</label>
+                    <input type="number" id="diskon" value="0" placeholder="Masukkan jumlah diskon">
+                </div>
+                <p class="form-section-title">Informasi WiFi</p>
+                <div class="form-group">
+                    <label for="usernameWifi">Username WiFi</label>
+                    <input type="text" id="usernameWifi" placeholder="Masukkan username WiFi">
+                </div>
+                <div class="form-group">
+                    <label for="passwordWifi">Password WiFi</label>
+                    <input type="text" id="passwordWifi" placeholder="Masukkan password WiFi">
+                </div>
+            </div>
+        </div>
+        
+        <button onclick="generateKuitansi()">Generate Kuitansi</button>
+        
+        <div class="kuitansi-preview">
+            <h3 style="text-align:center; margin-bottom:15px;">Preview Kuitansi</h3>
+            <div class="kuitansi" id="kuitansiContainer">
+                <div class="kuitansi-header">
+                    <h2>KWITANSI PEMBAYARAN</h2>
+                    <p>Kost Putri Muslim Annisa</p>
+                    <p>Jl. Pramuka No.3 RT.28 RW.07 Pandeyan, Umbulharjo, Yogyakarta</p>
+                </div>
+                
+                <div class="kuitansi-top-info">
+                    <p><strong>No:</strong> <span id="previewNoKuitansi"></span></p>
+                    <p><strong>Tanggal:</strong> <span id="previewTanggal"></span></p>
+                </div>
+                
+                <div class="kuitansi-details">
+                    <div class="kuitansi-detail-item">
+                        <span>Telah diterima dari</span><span>:</span><span id="previewNama"></span>
+                    </div>
+                    <div class="kuitansi-detail-item">
+                        <span>Nomer Kamar</span><span>:</span><span id="previewNomerKamar"></span>
+                    </div>
+                    <div class="kuitansi-detail-item">
+                        <span>Keterangan</span><span>:</span><span id="previewKeterangan" style="white-space: pre-wrap;"></span>
+                    </div>
+                </div>
+
+                <table class="kuitansi-table">
+                    <thead>
+                        <tr><th>Deskripsi</th><th class="text-right">Jumlah</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Harga Sewa</td><td class="text-right">Rp <span id="previewHargaSewa"></span></td></tr>
+                        <tr><td>Diskon</td><td class="text-right">Rp <span id="previewDiskon"></span></td></tr>
+                        <tr class="total-row"><td>Total</td><td class="text-right">Rp <span id="previewTotal"></span></td></tr>
+                    </tbody>
+                </table>
+
+                <div class="wifi-info">
+                    <h3>Informasi Akun WiFi:</h3>
+                    <p><strong>Username:</strong> <span id="previewUsernameWifi"></span></p>
+                    <p><strong>Password:</strong> <span id="previewPasswordWifi"></span></p>
+                </div>
+                
+                <div class="kuitansi-footer">
+                    <p>Hormat Kami,</p>
+                    <div class="ttd"><p>( Bpk. Heri Purwanto )</p></div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button onclick="sendToWhatsApp()">Kirim ke WhatsApp</button>
+            </div>
+
+            <div id="imageOutputContainer" style="display:none;">
+                <h4>Gambar Siap Dibagikan:</h4>
+                <p><strong>Tekan Lama pada gambar di bawah</strong> lalu pilih "Bagikan Gambar" atau "Simpan Gambar".</p>
+                <div id="imageResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let kuitansiCounter = 1;
+        let currentKuitansiData = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            document.getElementById('tanggal').value = today.toISOString().substr(0, 10);
+        });
+
+        function showAlert(message, isError = true) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.innerHTML = message;
+            alertBox.style.display = 'block';
+            alertBox.style.backgroundColor = isError ? '#f8d7da' : '#d4edda';
+            alertBox.style.color = isError ? '#721c24' : '#155724';
+        }
+        
+        function generateKuitansi() {
+            document.getElementById('imageOutputContainer').style.display = 'none';
+            try {
+                const namaPenerima = document.getElementById('namaPenerima').value.trim();
+                const nomerKamar = document.getElementById('nomerKamar').value.trim();
+                const keterangan = document.getElementById('keterangan').value.trim();
+                const tanggalValue = document.getElementById('tanggal').value;
+                const hargaSewa = parseFloat(document.getElementById('hargaSewa').value) || 0;
+                const diskon = parseFloat(document.getElementById('diskon').value) || 0;
+                const usernameWifi = document.getElementById('usernameWifi').value.trim();
+                const passwordWifi = document.getElementById('passwordWifi').value.trim();
+
+                if (!namaPenerima || !nomerKamar || !tanggalValue || !document.getElementById('hargaSewa').value) {
+                    showAlert('Harap isi kolom: Nama, No Kamar, Tanggal, dan Harga Sewa.');
+                    return;
+                }
+
+                const total = hargaSewa - diskon;
+                const tanggal = new Date(tanggalValue);
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                const formattedDate = tanggal.toLocaleDateString('id-ID', options);
+                
+                const noKuitansi = `KPMA/${tanggal.getFullYear()}/${String(kuitansiCounter).padStart(4, '0')}`;
+                
+                document.getElementById('previewNoKuitansi').textContent = noKuitansi;
+                document.getElementById('previewTanggal').textContent = formattedDate;
+                document.getElementById('previewNama').textContent = namaPenerima;
+                document.getElementById('previewNomerKamar').textContent = nomerKamar;
+                document.getElementById('previewKeterangan').textContent = keterangan || '-';
+                document.getElementById('previewHargaSewa').textContent = hargaSewa.toLocaleString('id-ID');
+                document.getElementById('previewDiskon').textContent = diskon.toLocaleString('id-ID');
+                document.getElementById('previewTotal').textContent = total.toLocaleString('id-ID');
+                document.getElementById('previewUsernameWifi').textContent = usernameWifi || '-';
+                document.getElementById('previewPasswordWifi').textContent = passwordWifi || '-';
+                
+                currentKuitansiData = { no: noKuitansi, tanggal: formattedDate, nama: namaPenerima, kamar: nomerKamar, keterangan: keterangan, hargaSewa: `Rp ${hargaSewa.toLocaleString('id-ID')}`, diskon: `Rp ${diskon.toLocaleString('id-ID')}`, total: `Rp ${total.toLocaleString('id-ID')}` };
+                
+                showAlert('Kuitansi berhasil dibuat. Klik "Kirim ke WhatsApp" untuk melanjutkan.', false);
+                kuitansiCounter++;
+            } catch (e) {
+                showAlert(`Terjadi error: ${e.message}`);
+                console.error(e);
+            }
+        }
+        
+        // === FUNGSI YANG DIPERBARUI ===
+        async function sendToWhatsApp() {
+            if (!currentKuitansiData) {
+                showAlert('Generate kuitansi terlebih dahulu sebelum mengirim!');
+                return;
+            }
+
+            showAlert('Memproses... Mohon tunggu.', false);
+
+            // 1. Siapkan teks lengkap untuk disalin ke clipboard
+            const messageToCopy = `*KWITANSI PEMBAYARAN*
+Kost Putri Muslim Annisa
+
+No: ${currentKuitansiData.no}
+Tanggal: ${currentKuitansiData.tanggal}
+
+Telah diterima dari: ${currentKuitansiData.nama}
+Nomer Kamar: ${currentKuitansiData.kamar}
+Keterangan: ${currentKuitansiData.keterangan || '-'}
+
+*Rincian:*
+Harga Sewa: ${currentKuitansiData.hargaSewa}
+Diskon: ${currentKuitansiData.diskon}
+*Total: ${currentKuitansiData.total}*
+
+Terima Kasih.
+( Bpk. Heri Purwanto )`;
+
+            // 2. Salin teks ke Clipboard
+            let clipboardSuccess = false;
+            try {
+                await navigator.clipboard.writeText(messageToCopy);
+                clipboardSuccess = true;
+            } catch (err) {
+                console.error('Gagal menyalin teks: ', err);
+                // Biarkan proses lanjut, tapi beri tahu user di notifikasi akhir
+            }
+            
+            // 3. Generate dan tampilkan gambar
+            try {
+                const canvas = await html2canvas(document.getElementById('kuitansiContainer'), {
+                    scale: 2, // Meningkatkan resolusi gambar
+                    width: 800 // Render canvas pada lebar tetap
+                });
+                
+                const imageResultDiv = document.getElementById('imageResult');
+                imageResultDiv.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = canvas.toDataURL('image/jpeg', 0.9);
+                imageResultDiv.appendChild(img);
+                document.getElementById('imageOutputContainer').style.display = 'block';
+
+                // 4. Buka WhatsApp (tanpa teks)
+                window.open('whatsapp://send', '_blank');
+
+                // 5. Beri notifikasi final kepada user
+                if (clipboardSuccess) {
+                    showAlert(`<b>Teks berhasil disalin!</b><br>
+                    1. Buka WhatsApp, pilih kontak, lalu <b>PASTE</b> teksnya.<br>
+                    2. Kembali ke browser, <b>tekan lama gambar di atas</b> untuk 'Bagikan/Simpan', lalu kirim gambarnya.`, false);
+                } else {
+                    showAlert(`<b>Peringatan: Teks Gagal Disalin Otomatis.</b><br>
+                    Silakan salin teks secara manual. Gambar sudah siap di atas untuk dibagikan.`, true);
+                }
+
+            } catch (error) {
+                console.error('Gagal membuat gambar kuitansi:', error);
+                showAlert('Gagal saat membuat gambar kuitansi.');
+            }
+        }
+    </script>
+</body>
+</html>
